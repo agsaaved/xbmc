@@ -37,7 +37,11 @@ public:
   void Pause();
   void Hold();
   void Resume();
-  bool Create(const DVDAudioFrame &audioframe, AVCodecID codec, bool needresampler);
+  //! \param outputSynced The output presents the audio at its timestamps, without the engine's sync
+  bool Create(const DVDAudioFrame& audioframe,
+              AVCodecID codec,
+              bool needresampler,
+              bool outputSynced = false);
   bool IsValidFormat(const DVDAudioFrame &audioframe);
   //! \brief Whether the engine reconfigured the sink for this stream, ie. the format on
   //!        the wire changed and a downstream device has to acquire it again.
@@ -45,10 +49,10 @@ public:
   void Destroy(bool finish);
   unsigned int AddPackets(const DVDAudioFrame &audioframe);
   double GetPlayingPts();
-  double GetCacheTime();
+  double GetCacheTime() const;
   double GetCacheTotal(); // returns total time a stream can buffer
   double GetMaxDelay(); // returns total time of audio in AE for the stream
-  double GetDelay(); // returns the time it takes to play a packet if we add one at this time
+  double GetDelay() const; // returns the time it takes to play a packet if we add one at this time
   double GetSyncError();
   void SetSyncErrorCorrection(double correction);
 
@@ -74,7 +78,7 @@ protected:
   double m_syncError;
   unsigned int m_syncErrorTime;
   double m_resampleRatio = 0.0; // invalid
-  CCriticalSection m_critSection;
+  mutable CCriticalSection m_critSection;
 
   AEDataFormat m_dataFormat;
   unsigned int m_sampleRate;
